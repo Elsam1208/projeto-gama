@@ -63,6 +63,58 @@
     if(demo){const d=loadDemo();d.records=d.records.filter(x=>x.id!==id);writeDemo(d);return;}
     const data=await rest("/finance_entries?id=eq."+encodeURIComponent(id)+"&household_id=eq."+encodeURIComponent(house),{method:"DELETE",headers:{Prefer:"return=representation"}});if(!data.length)throw Error("Lançamento não encontrado ou sem acesso.");
   }
+  // Exclui somente o grupo de parcelas simples da família autorizada.
+  // Uma única operação evita a exclusão parcial de um grupo.
+  async function removeGroup(groupId){
+    if(!groupId)throw Error("Parcelamento inválido.");
+    if(demo){
+      const d=loadDemo();
+      const count=d.records.filter(r=>r.group_id===groupId&&!r.plan_id).length;
+      if(!count)throw Error("Parcelamento não encontrado.");
+      d.records=d.records.filter(r=>r.group_id!==groupId||r.plan_id);
+      writeDemo(d);
+      return count;
+    }
+    const data=await rest("/finance_entries?group_id=eq."+encodeURIComponent(groupId)+"&plan_id=is.null&household_id=eq."+encodeURIComponent(house),{
+      method:"DELETE",headers:{Prefer:"return=representation"}
+    });
+    if(!Array.isArray(data)||!data.length)throw Error("Parcelamento não encontrado ou sem acesso.");
+    return data.length;
+  }
+  async function removeGroup(groupId) {
+    if (!groupId) {
+        throw Error("Parcelamento inválido.");
+    }
+
+    if (demo) {
+        const d = loadDemo();
+
+        d.records = d.records.filter(
+            r => r.group_id !== groupId || r.plan_id
+        );
+
+        writeDemo(d);
+        return;
+    }
+
+    const data = await rest(
+        "/finance_entries?group_id=eq." +
+        encodeURIComponent(groupId) +
+        "&plan_id=is.null&household_id=eq." +
+        encodeURIComponent(house),
+        {
+            method: "DELETE",
+            headers: {
+                Prefer: "return=representation"
+            }
+        }
+    );
+
+    if (!data.length) {
+        throw Error("Parcelamento não encontrado.");
+    }
+}
+
   async function createPlan(plan,entries){
     if(demo){const d=loadDemo();d.plans.push(plan);d.records.push(...entries);writeDemo(d);return;}
     await rest("/rpc/create_finance_plan",{method:"POST",body:{p_household:house,p_plan:plan,p_entries:entries}});
@@ -71,5 +123,5 @@
     if(demo){const d=loadDemo();d.plans=d.plans.filter(p=>p.id!==id);d.records=d.records.filter(r=>r.plan_id!==id);writeDemo(d);return;}
     const data=await rest("/finance_plans?id=eq."+encodeURIComponent(id)+"&household_id=eq."+encodeURIComponent(house),{method:"DELETE",headers:{Prefer:"return=representation"}});if(!data.length)throw Error("Parcelamento não encontrado.");
   }
-  window.API={configured,login,restore,startDemo,logout,get,insert,update,remove,createPlan,removePlan,isDemo:()=>demo};
+  window.API={configured,login,restore,startDemo,logout,get,insert,update,remove,removeGroup,createPlan,removePlan,isDemo:()=>demo};
 })();
