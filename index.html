@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#23205f">
+<meta name="description" content="Projeto Gama - Controle Financeiro Familiar">
+<title>Projeto Gama - Controle Financeiro Familiar</title>
+<link rel="icon" href="assets/logo-gama.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/logo-gama.png">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="assets/js/config.js"></script>
+<script defer src="assets/js/core.js"></script>
+<script defer src="assets/js/api.js"></script>
+<script defer src="assets/js/excel.js"></script>
+<script defer src="assets/js/app.js"></script>
+</head>
+<body>
+<div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
+<section id="login" class="login">
+  <div class="login-art">
+    <div class="brand"><img class="brand-logo" src="assets/logo-gama.png" alt="Logotipo Projeto Gama"><div class="brand-wordmark"><strong>Projeto Gama</strong><span>Controle Financeiro Familiar</span></div></div>
+    <div class="login-copy"><span class="eyebrow">CONTROLE FINANCEIRO FAMILIAR</span><h1>Planejem juntos.<br>Vivam melhor.</h1><p>Organize receitas, contas e objetivos em um só lugar, em qualquer dispositivo.</p><div class="login-features"><span>✓ Acesso individual</span><span>✓ Banco compartilhado</span><span>✓ Relatórios em Excel</span></div></div>
+    <div class="login-foot">Projeto Gama · Controle Financeiro Familiar</div>
+  </div>
+  <div class="login-main"><div class="login-card">
+    <span class="mini-brand">PROJETO GAMA</span><h2>Bem-vindos!</h2><p>Entre com sua conta para acessar o orçamento da casa.</p>
+    <form id="login-form">
+      <label for="email">E-mail</label><input id="email" type="email" autocomplete="username" placeholder="seu@email.com" required>
+      <label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="Sua senha" required>
+      <button type="submit" id="login-submit" class="btn primary wide">Entrar</button>
+    </form>
+    <div id="config-note" class="notice" hidden>Banco de dados ainda não configurado. Siga o guia de instalação para ativar a sincronização.</div>
+    <button id="demo" class="btn subtle wide">Experimentar demonstração</button><p class="micro">A demonstração usa dados fictícios e armazenamento local deste navegador.</p>
+  </div></div>
+</section>
+<div id="app" class="app" hidden>
+  <aside id="sidebar" class="sidebar">
+    <div class="brand"><img class="brand-logo" src="assets/logo-gama.png" alt="Logotipo Projeto Gama"><div class="brand-wordmark"><strong>Projeto Gama</strong><span>Controle Financeiro Familiar</span></div></div>
+    <div class="nav-title">GESTÃO</div>
+    <nav id="nav">
+      <button data-view="dashboard" class="nav-btn active"><span class="nav-icon">▣</span> Visão geral</button>
+      <button data-view="transactions" class="nav-btn"><span class="nav-icon">↕</span> Lançamentos</button>
+      <button data-view="installments" class="nav-btn"><span class="nav-icon">▤</span> Parcelamentos</button>
+      <button data-view="reports" class="nav-btn"><span class="nav-icon">▥</span> Relatórios</button>
+      <button data-view="settings" class="nav-btn"><span class="nav-icon">⚙</span> Configurações</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="family-label"><span class="family-dot"></span><div><strong>Meu orçamento familiar</strong><small id="account-label"></small></div></div>
+      <button id="logout" class="nav-btn"><span class="nav-icon">↪</span> Sair</button>
+    </div>
+  </aside>
+  <div id="overlay" class="overlay" hidden></div>
+  <main class="main">
+    <header class="topbar"><div class="top-left"><button id="menu" class="icon-button mobile-menu" aria-label="Abrir menu">☰</button><div><span class="overline">MEU ORÇAMENTO</span><strong id="top-title">Visão geral</strong></div></div><div class="top-right"><span class="sync" id="sync"><span class="status-dot"></span> <span id="sync-text">Conectando</span></span><button id="refresh" class="icon-button" title="Atualizar dados" aria-label="Atualizar dados">↻</button><span class="avatar" id="avatar">G</span></div></header>
+    <div class="content">
+      <div id="demo-banner" class="notice demo-notice" hidden>Modo demonstração · Dados fictícios locais, sem sincronização.</div>
+      <section class="intro"><div><div class="overline">GESTÃO FINANCEIRA</div><h1 id="page-title">Visão geral</h1><p id="page-subtitle">Acompanhe o que entra, o que sai e o que sobra.</p></div><div class="actions"><button id="export-top" class="btn outline">↓ Exportar Excel</button><button id="add" class="btn primary">＋ Novo lançamento</button><button id="add-plan" class="btn primary" hidden>＋ Novo parcelamento</button></div></section>
+      <div id="periodbar" class="periodbar"><div><label for="period-month">Mês de referência</label><div class="period-controls"><button id="prev" class="icon-button" aria-label="Mês anterior">‹</button><select id="period-month" aria-label="Mês"></select><input type="number" id="period-year" min="2000" max="2100" aria-label="Ano"><button id="next" class="icon-button" aria-label="Próximo mês">›</button></div></div><button id="today" class="btn subtle">Mês atual</button></div>
+      <div id="view-dashboard" class="view">
+        <div id="summary" class="summary-grid"></div>
+        <div class="dash-grid">
+          <section class="panel"><div class="panel-head"><div><h2>Movimentação do ano</h2><p>Receitas e saídas por mês de referência</p></div><div class="legend"><span><i class="dot income"></i> Receitas</span><span><i class="dot expense"></i> Saídas</span></div></div><div id="chart-year" class="year-chart"></div></section>
+          <section class="panel"><div class="panel-head"><div><h2>Para onde vai o dinheiro</h2><p>Saídas por categoria no mês</p></div></div><div id="category-chart"></div></section>
+        </div>
+        <div class="dash-grid bottom-grid">
+          <section class="panel"><div class="panel-head"><div><h2>Próximos vencimentos</h2><p>Contas pendentes do mês selecionado</p></div><button class="text-btn" data-go="transactions">Ver todos</button></div><div id="upcoming"></div></section>
+          <section class="panel"><div class="panel-head"><div><h2>Resumo do mês</h2><p>Valores realizados e previstos</p></div></div><div id="cash-summary"></div></section>
+        </div>
+      </div>
+      <section id="view-transactions" class="view" hidden>
+        <div class="panel"><div class="panel-head"><div><h2>Lançamentos</h2><p>Receitas, despesas e aportes do mês selecionado.</p></div><span class="count" id="transaction-count"></span></div>
+          <div class="filters"><input id="search" type="search" placeholder="Buscar descrição, categoria..." aria-label="Pesquisar"><select id="filter-type" aria-label="Tipo"><option value="">Todos os tipos</option><option value="income">Receitas</option><option value="expense">Despesas</option><option value="reserve">Aportes e reservas</option></select><select id="filter-status" aria-label="Status"><option value="">Todos os status</option><option value="done">Confirmado</option><option value="pending">Pendente</option><option value="unknown">Não informado</option></select></div>
+          <div class="table-wrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="transactions-body"></tbody></table></div>
+        </div>
+      </section>
+      <section id="view-installments" class="view" hidden><div class="panel"><div class="panel-head"><div><h2>Parcelamentos ativos e concluídos</h2><p>Compras parceladas e compromissos recorrentes, em todos os períodos.</p></div></div><div id="long-plans"></div><div id="installments-list"></div></div></section>
+      <section id="view-reports" class="view" hidden>
+        <div class="summary-grid" id="annual-summary"></div>
+        <div class="dash-grid"><section class="panel"><div class="panel-head"><div><h2>Comparativo mensal</h2><p>Todos os lançamentos do ano selecionado</p></div><button id="export-year" class="btn outline">↓ Excel anual</button></div><div class="table-wrap"><table><thead><tr><th>Mês</th><th>Receitas</th><th>Despesas</th><th>Reservas</th><th>Saldo previsto</th></tr></thead><tbody id="year-body"></tbody></table></div></section><section class="panel"><div class="panel-head"><div><h2>Maiores saídas do ano</h2><p>Total por categoria</p></div></div><div id="year-categories"></div></section></div>
+      </section>
+      <section id="view-settings" class="view" hidden>
+        <div class="settings-grid">
+          <div class="panel"><h2>Conta e sincronização</h2><p id="settings-account"></p><p>Os dados do modo online são compartilhados pelas contas autorizadas no banco. Atualizações são buscadas automaticamente a cada 25 segundos.</p><p>Para incluir outra pessoa, siga o procedimento de autorização no guia.</p><button id="settings-refresh" class="btn outline">Atualizar agora</button></div>
+          <div class="panel"><h2>Importar controle anterior</h2><p>Utilize CSV no formato fornecido. Escolha o ano correto; o histórico fica com status não informado até ser conferido.</p><form id="import-form"><label for="import-file">Arquivo CSV</label><input id="import-file" type="file" accept=".csv,text/csv" required><label for="import-year">Ano dos registros</label><input id="import-year" type="number" min="2000" max="2100" required><button class="btn primary" type="submit">Conferir e importar</button></form><p class="micro">Não envie dados históricos para um repositório público.</p></div>
+          <div class="panel"><h2>Exportação e cópia de segurança</h2><p>Exporte todo o histórico em Excel, ou guarde uma cópia JSON completa dos registros.</p><div class="actions"><button id="export-all" class="btn outline">Excel completo</button><button id="backup" class="btn outline">Backup JSON</button></div></div>
+        </div>
+      </section>
+      <footer>Projeto Gama — Controle Financeiro Familiar · Valores em reais (BRL) · Competência pela data de referência</footer>
+    </div>
+  </main>
+</div>
+<dialog id="editor">
+  <form id="entry-form">
+    <div class="dialog-head"><div><h2 id="editor-title">Novo lançamento</h2><p>Organize sua movimentação financeira.</p></div><button type="button" id="close-editor" class="icon-button" aria-label="Fechar">×</button></div>
+    <input type="hidden" id="entry-id">
+    <div class="form-grid">
+      <div class="field"><label for="entry-type">Tipo</label><select id="entry-type"><option value="expense">Despesa</option><option value="income">Receita</option><option value="reserve">Aporte / reserva</option></select></div>
+      <div class="field"><label for="entry-status">Status</label><select id="entry-status"><option value="pending">Pendente / previsto</option><option value="done">Pago / recebido</option><option value="unknown">Não informado</option></select></div>
+      <div class="field full"><label for="entry-description">Descrição</label><input id="entry-description" maxlength="120" required placeholder="Ex.: Mensalidade, salário, mercado"></div>
+      <div class="field"><label for="entry-category">Categoria</label><input id="entry-category" list="category-options" maxlength="60" required placeholder="Selecione ou digite"><datalist id="category-options"></datalist></div>
+      <div class="field"><label for="entry-person">Responsável</label><input id="entry-person" maxlength="60" placeholder="Ex.: Samuel"></div>
+      <div class="field"><label for="entry-amount" id="amount-label">Valor (R$)</label><input id="entry-amount" inputmode="decimal" required placeholder="0,00"></div>
+      <div class="field"><label for="entry-date">Data de referência</label><input id="entry-date" type="date" required></div>
+      <div class="field full" id="repeat-field"><label for="entry-repeat">Forma de lançamento</label><select id="entry-repeat"><option value="single">Único</option><option value="installment">Parcelado — dividir valor total</option><option value="monthly">Mensal — repetir o mesmo valor</option></select></div>
+      <div class="field full" id="count-field" hidden><label for="entry-count">Quantidade de meses / parcelas</label><input id="entry-count" type="number" min="2" max="120" value="2"><p class="micro" id="repeat-preview"></p></div>
+      <div class="field full"><label for="entry-notes">Observações</label><textarea id="entry-notes" rows="2" maxlength="500" placeholder="Opcional"></textarea></div>
+    </div>
+    <p id="edit-note" class="micro" hidden>Alterações de uma parcela afetam somente este lançamento.</p>
+    <div class="dialog-actions"><button type="button" id="cancel-editor" class="btn outline">Cancelar</button><button type="submit" class="btn primary" id="save-entry">Salvar lançamento</button></div>
+  </form>
+</dialog>
+<dialog id="plan-editor">
+<form id="plan-form">
+<div class="dialog-head"><div><h2>Novo parcelamento de longo prazo</h2><p>Informe o total e o que já foi quitado anteriormente.</p></div><button type="button" id="close-plan" class="icon-button" aria-label="Fechar">×</button></div>
+<div class="form-grid">
+<div class="field full"><label for="plan-description">Nome do compromisso</label><input id="plan-description" required maxlength="120" placeholder="Ex.: Financiamento, faculdade, imóvel"></div>
+<div class="field"><label for="plan-category">Categoria</label><input id="plan-category" list="category-options" required maxlength="60" placeholder="Ex.: Transporte"></div>
+<div class="field"><label for="plan-person">Responsável</label><input id="plan-person" maxlength="60" placeholder="Opcional"></div>
+<div class="field"><label for="plan-total">Total de parcelas</label><input id="plan-total" type="number" min="1" max="600" required value="48"></div>
+<div class="field"><label for="plan-paid">Parcelas já pagas</label><input id="plan-paid" type="number" min="0" max="600" required value="0"></div>
+<div class="field"><label for="plan-amount">Valor de cada parcela (R$)</label><input id="plan-amount" inputmode="decimal" required placeholder="0,00"></div>
+<div class="field"><label for="plan-date">Vencimento da próxima parcela</label><input id="plan-date" type="date" required></div>
+<div class="field full"><label for="plan-entry">Entrada (R$, opcional)</label><input id="plan-entry" inputmode="decimal" placeholder="0,00"></div>
+<div class="field entry-details" hidden><label for="plan-entry-date">Data da entrada</label><input id="plan-entry-date" type="date"></div>
+<div class="field entry-details" hidden><label for="plan-entry-status">Status da entrada</label><select id="plan-entry-status"><option value="pending">Pendente</option><option value="done">Paga</option></select></div>
+<div class="field full"><p class="notice" id="plan-preview"></p><p class="micro">As parcelas já pagas contam no progresso, mas não são recriadas no histórico. As parcelas futuras serão lançadas uma por uma nas datas previstas. Você poderá editar valores individuais.</p></div>
+</div><div class="dialog-actions"><button type="button" id="cancel-plan" class="btn outline">Cancelar</button><button class="btn primary" type="submit">Criar parcelamento</button></div>
+</form></dialog>
+</body>
+</html>
